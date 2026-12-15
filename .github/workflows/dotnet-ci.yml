@@ -1,0 +1,38 @@
+name: .NET Minimal API CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Descargar código
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x' # Puedes cambiarlo a '9.0.x' o '10.0.x' según tu SDK
+
+      - name: 3. Restaurar dependencias (NuGet)
+        run: dotnet restore
+
+      - name: 4. Compilar solución
+        run: dotnet build --no-restore --configuration Release
+
+      - name: 5. Ejecutar pruebas automatizadas
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+      - name: 6. Publicar binarios listos para producción
+        run: dotnet publish Api/Api.csproj -c Release -o ./publish --no-build
+
+      - name: 7. Guardar artefacto compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: minimal-api-release
+          path: ./publish
